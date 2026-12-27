@@ -14,3 +14,36 @@ export const getProductById = async (req, res) => {
   }
   res.status(200).json(product);
 };
+
+export const createProduct = async (req, res) => {
+  const product = await Product.create(req.body);
+  res.status(201).json(product);
+};
+
+export const updateProduct = async (req, res) => {
+  const { productId } = req.params;
+
+  const updatedProduct = await Product.findOneAndUpdate(
+    { _id: productId },
+    req.body,
+    { returnDocument: 'after' },
+  );
+
+  if (!updatedProduct) {
+    throw createHttpError(404, 'Product not found');
+  }
+
+  res.status(200).json(updatedProduct);
+};
+
+export const deleteProduct = async (req, res) => {
+  const { productId } = req.params;
+
+  const deletedProduct = await Product.findByIdAndDelete({ _id: productId });
+
+  if (!deletedProduct) {
+    throw createHttpError(404, 'Product not found');
+  }
+
+  res.status(200).json(deletedProduct);
+};
